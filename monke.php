@@ -6,7 +6,7 @@ declare(strict_types = 1);
  * Plugin Name:   Monke
  * Plugin URI:    https://github.com/biohzrdmx/wp-monke
  * Description:   Yet another Mailchimp integration, but this time for developers
- * Version:       1.0.0
+ * Version:       1.1.0
  * Requires       PHP: 8.3
  * Author:        biohzrdmx
  * Author         URI: https://github.com/biohzrdmx
@@ -64,14 +64,15 @@ if (! class_exists('WP_Monke_Plugin') ) {
                         </div>
                         <div class="card">
                             <h3 class="title"><?php _e('How to use?', 'monke') ?></h3>
-                            <p><?php _e('Simply call the <code>subscribe</code> method of the <code>$wp_mailchimp</code> object, passing the <code>$email</code> and <code>$fields</code> variables. It returns an <code>array</code> with the newly created contact data:', 'monke') ?></p>
+                            <p><?php _e('Simply call the <code>subscribe</code> method of the <code>$wp_mailchimp</code> object, passing the <code>$email</code>, <code>$fields</code> and <code>$tags</code> variables. It returns an <code>array</code> with the newly created contact data:', 'monke') ?></p>
                             <pre>$email = 'chiefwiggum@example.com';
 $fields = [
     'FNAME' => 'Clancy',
     'LNAME' => 'Wiggum',
     'PHONE' => '213-555-0123'
 ];
-$result = $wp_mailchimp->subscribe($email, $fields);</pre>
+$tags = ['newsletter', 'landing'];
+$result = $wp_mailchimp->subscribe($email, $fields, $tags);</pre>
                             <p><?php _e('If you are calling it from inside a function you will need to import the variable with <code>global $wp_mailchimp</code>.', 'monke') ?></p>
                         </div>
                     <?php endif ?>
@@ -118,7 +119,7 @@ $result = $wp_mailchimp->subscribe($email, $fields);</pre>
             return json_decode($data, true);
         }
 
-        public function subscribe(string $email, array $merge_fields = []): array {
+        public function subscribe(string $email, array $merge_fields = [], array $tags = []): array {
             $audience = defined('MAILCHIMP_AUDIENCE') ? $this->getAudience(MAILCHIMP_AUDIENCE) : null;
             if ($audience) {
                 $data = [
@@ -127,6 +128,9 @@ $result = $wp_mailchimp->subscribe($email, $fields);</pre>
                 ];
                 if ($merge_fields) {
                     $data['merge_fields'] = $merge_fields;
+                }
+                if ($tags) {
+                    $data['tags'] = $tags;
                 }
                 $response = $this->apiRequest('POST', "lists/{$audience['id']}/members", $data);
                 $data = $response['data'] ?? '[]';
@@ -156,6 +160,10 @@ $result = $wp_mailchimp->subscribe($email, $fields);</pre>
                         $args['body'] = json_encode($data);
                     }
                     $response = wp_remote_post($url, $args);
+                break;
+                case 'PUT':
+                    $args['method'] = 'PUT';
+                    $response = wp_remote_request($url, $args);
                 break;
                 default:
                     throw new RuntimeException("Unsupported method: {$method}");

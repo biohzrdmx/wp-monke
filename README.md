@@ -30,7 +30,8 @@ $fields = [
     'LNAME' => 'Wiggum',
     'PHONE' => '213-555-0123'
 ];
-$result = $wp_mailchimp->subscribe($email, $fields);
+$tags = ['newsletter', 'landing'];
+$result = $wp_mailchimp->subscribe($email, $fields, $tags);
 ```
 
 And that is the _for developers_ part of this plugin: there aren't any forms already built for you, you must create them and wire them with the plugin, ideally using WordPress' `admin-ajax.php`.
